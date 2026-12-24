@@ -1,0 +1,37 @@
+# RAG Knowledge Assistant
+
+Debug-first local RAG system for the DWP and Northbridge corpus.
+
+Generation uses the Claude API. Keep the key in `.env` as `ANTHROPIC_API_KEY`. The key stays on the server and is never sent to the UI.
+
+If the documents do not contain the answer, the UI shows `Information is not found`.
+
+## Paths
+
+- Specification: `Document/RAG_PRODUCT_SPECIFICATION_V0.4.pdf`
+- Corpus: `Document/corpus/DWP` and `Document/corpus/Northbridge`
+
+## Setup
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m app.ingest --collection northbridge
+.\.venv\Scripts\python.exe -m app.ingest --collection dwp
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Open http://127.0.0.1:8000
+
+## Debug
+
+The UI shows only the query and the answer.
+
+Every query writes:
+- a readable report at `data/debug/latest.md`
+- the same report at `data/debug/<trace_id>.md`
+- a full JSON trace at `data/traces/<trace_id>.json`
+
+Open `data/debug/latest.md` after a question. Start at **Likely cause**.
+If the real answer is two paragraphs and the system returned one, use the report to see whether the missing paragraph was lost at chunking, embedding/search, RRF, rerank, evidence selection, or generation.
+
+Ingest still writes stage traces under `data/traces`.

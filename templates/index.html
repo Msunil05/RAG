@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAG Knowledge Assistant</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">Debug-first RAG</p>
+      <h1>Ask a policy question</h1>
+      <p class="lede">Ask a question. Answers are copied from the documents only. If the information is not in the documents, the system says Information is not found.</p>
+    </header>
+
+    <section class="panel">
+      <h2>Ask query</h2>
+      <form id="ask-form">
+        <label>
+          Query
+          <textarea id="question" name="question" rows="4" placeholder="Example: What are the three DWP classification tiers?" required></textarea>
+        </label>
+        <button id="ask-btn" type="submit">Generate answer</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Answer</h2>
+      <div id="status" class="status">Ask a question to see the generated answer here.</div>
+      <article id="answer" class="answer" hidden></article>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
