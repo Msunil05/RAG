@@ -5,8 +5,8 @@ from typing import Any
 
 import numpy as np
 
-from app.config import EMBED_MODEL, FALLBACK_EMBED_MODEL, FALLBACK_RERANK_MODEL, RERANK_MODEL
-from app.debug import Trace
+from app.backend.config import EMBED_MODEL, FALLBACK_EMBED_MODEL, FALLBACK_RERANK_MODEL, RERANK_MODEL
+from app.backend.debug import Trace
 
 _embedder = None
 _embedder_name = None

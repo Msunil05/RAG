@@ -10,8 +10,8 @@ from qdrant_client import QdrantClient
 from qdrant_client.http import models as qmodels
 from rank_bm25 import BM25Okapi
 
-from app.config import INDEX_DIR, QDRANT_DIR
-from app.debug import Trace
+from app.backend.config import INDEX_DIR, QDRANT_DIR
+from app.backend.debug import Trace
 
 _client: QdrantClient | None = None
 

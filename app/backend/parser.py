@@ -7,8 +7,8 @@ from typing import Any
 
 import fitz
 
-from app.config import PARSED_DIR
-from app.debug import Trace
+from app.backend.config import PARSED_DIR
+from app.backend.debug import Trace
 
 CLAUSE_RE = re.compile(
     r"^(?P<clause>(?:\d+\.)+\d+|\d+\.\d+|§?\d+(?:\.\d+)*)\b(?P<title>\s+.+)?$"

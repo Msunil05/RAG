@@ -6,8 +6,8 @@ from typing import Any
 
 import httpx
 
-from app.config import CLAUDE_API_URL, CLAUDE_API_VERSION, claude_api_key, claude_model, redact_secret
-from app.debug import Trace
+from app.backend.config import CLAUDE_API_URL, CLAUDE_API_VERSION, claude_api_key, claude_model, redact_secret
+from app.backend.debug import Trace
 
 STOPWORDS = {
     "the", "and", "for", "that", "this", "with", "from", "what", "when", "where",

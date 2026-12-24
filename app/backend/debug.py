@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
-from app.config import DEBUG_DIR, TRACE_DIR
+from app.backend.config import DEBUG_DIR, TRACE_DIR
 
 
 def utc_now() -> str:

@@ -9,14 +9,14 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 from starlette.requests import Request
 
-from app.config import COLLECTIONS, redact_secret
-from app.pipeline import answer_question
-from app.store import index_ready
+from app.backend.config import COLLECTIONS, redact_secret
+from app.backend.pipeline import answer_question
+from app.backend.store import index_ready
 
-ROOT = Path(__file__).resolve().parents[1]
+FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
 app = FastAPI(title="RAG Knowledge Assistant")
-app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
-templates = Jinja2Templates(directory=str(ROOT / "templates"))
+app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
+templates = Jinja2Templates(directory=str(FRONTEND_DIR))
 
 
 class AskRequest(BaseModel):

@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.config import COLLECTIONS, claude_api_key
-from app.debug import Trace
-from app.diagnose import diagnose_query
-from app.generate import NOT_FOUND_ANSWER, check_claims, generate_answer
-from app.retrieve import hybrid_search, rerank_candidates, rrf_merge, select_evidence
-from app.store import index_ready
+from app.backend.config import COLLECTIONS, claude_api_key
+from app.backend.debug import Trace
+from app.backend.diagnose import diagnose_query
+from app.backend.generate import NOT_FOUND_ANSWER, check_claims, generate_answer
+from app.backend.retrieve import hybrid_search, rerank_candidates, rrf_merge, select_evidence
+from app.backend.store import index_ready
 
 
 def answer_question(question: str, context: str = "") -> dict[str, Any]:
@@ -35,7 +35,7 @@ def _answer_question(question: str, context: str, trace: Trace) -> dict[str, Any
         if not ready:
             stage["status"] = "FAIL"
             stage["summary"] = "No ingested index found"
-            stage["fix_hint"] = "Run: python -m app.ingest --collection northbridge && python -m app.ingest --collection dwp"
+            stage["fix_hint"] = "Run: python -m app.backend.ingest --collection northbridge && python -m app.backend.ingest --collection dwp"
             raise FileNotFoundError(stage["summary"])
         if not claude_api_key():
             stage["status"] = "FAIL"

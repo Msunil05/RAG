@@ -4,13 +4,13 @@ import argparse
 import json
 from typing import Any
 
-from app.chunker import attach_metadata, chunk_document
-from app.config import COLLECTIONS, DATA_DIR
-from app.debug import Trace, new_id
-from app.embeddings import embed_texts, unload_models
-from app.parser import parse_pdf
-from app.register import register_collection
-from app.store import publish_index
+from app.backend.chunker import attach_metadata, chunk_document
+from app.backend.config import COLLECTIONS, DATA_DIR
+from app.backend.debug import Trace, new_id
+from app.backend.embeddings import embed_texts, unload_models
+from app.backend.parser import parse_pdf
+from app.backend.register import register_collection
+from app.backend.store import publish_index
 
 
 def ingest_collection(collection_id: str) -> dict[str, Any]:

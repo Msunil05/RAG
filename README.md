@@ -8,6 +8,8 @@ If the documents do not contain the answer, the UI shows `Information is not fou
 
 ## Paths
 
+- Frontend: `app/frontend`
+- Backend: `app/backend`
 - Specification: `Document/RAG_PRODUCT_SPECIFICATION_V0.4.pdf`
 - Corpus: `Document/corpus/DWP` and `Document/corpus/Northbridge`
 
@@ -15,9 +17,9 @@ If the documents do not contain the answer, the UI shows `Information is not fou
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m app.ingest --collection northbridge
-.\.venv\Scripts\python.exe -m app.ingest --collection dwp
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+.\.venv\Scripts\python.exe -m app.backend.ingest --collection northbridge
+.\.venv\Scripts\python.exe -m app.backend.ingest --collection dwp
+.\.venv\Scripts\python.exe -m uvicorn app.backend.main:app --host 127.0.0.1 --port 8000
 ```
 
 Open http://127.0.0.1:8000

@@ -5,8 +5,8 @@ import json
 import re
 from typing import Any
 
-from app.config import CHUNK_OVERLAP_TOKENS, INDEX_DIR, PROSE_CHUNK_TOKENS, TABLE_CHUNK_TOKENS
-from app.debug import Trace
+from app.backend.config import CHUNK_OVERLAP_TOKENS, INDEX_DIR, PROSE_CHUNK_TOKENS, TABLE_CHUNK_TOKENS
+from app.backend.debug import Trace
 
 TOKEN_RE = re.compile(r"\S+")
 

@@ -4,8 +4,8 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
-from app.config import COLLECTIONS
-from app.debug import Trace
+from app.backend.config import COLLECTIONS
+from app.backend.debug import Trace
 
 
 def sha256_file(path: Path) -> str:

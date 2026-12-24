@@ -4,10 +4,10 @@ from typing import Any
 
 import numpy as np
 
-from app.config import COLLECTIONS, DENSE_TOP_K, EVIDENCE_MAX, EVIDENCE_MIN, RRF_K, RRF_TOP_K, SPARSE_TOP_K
-from app.debug import Trace
-from app.embeddings import embed_texts, rerank_pairs
-from app.store import client, collection_name, index_ready, load_bm25, load_chunks
+from app.backend.config import COLLECTIONS, DENSE_TOP_K, EVIDENCE_MAX, EVIDENCE_MIN, RRF_K, RRF_TOP_K, SPARSE_TOP_K
+from app.backend.debug import Trace
+from app.backend.embeddings import embed_texts, rerank_pairs
+from app.backend.store import client, collection_name, index_ready, load_bm25, load_chunks
 
 
 def hybrid_search(query: str, trace: Trace) -> dict[str, Any]:
