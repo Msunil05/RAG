@@ -14,6 +14,8 @@ from app.backend.config import INDEX_DIR, QDRANT_DIR
 from app.backend.debug import Trace
 
 _client: QdrantClient | None = None
+_chunk_cache: dict[str, list[dict[str, Any]]] = {}
+_bm25_cache: dict[str, tuple[BM25Okapi, list[str]]] = {}
 
 
 def client() -> QdrantClient:
@@ -106,21 +108,40 @@ def publish_index(
             stage["summary"] = "Qdrant point count does not match chunk count"
             raise RuntimeError(stage["summary"])
         stage["summary"] = f"Published {len(chunks)} chunks for {collection_id}"
+        _chunk_cache.pop(collection_id, None)
+        _bm25_cache.pop(collection_id, None)
         return meta
 
 
 def load_chunks(collection_id: str) -> list[dict[str, Any]]:
+    cached = _chunk_cache.get(collection_id)
+    if cached is not None:
+        return cached
     path = INDEX_DIR / f"{collection_id}.chunks.json"
     if not path.exists():
         raise FileNotFoundError(f"No index for {collection_id}. Run ingest first.")
-    return json.loads(path.read_text(encoding="utf-8"))
+    chunks = json.loads(path.read_text(encoding="utf-8"))
+    _chunk_cache[collection_id] = chunks
+    return chunks
 
 
 def load_bm25(collection_id: str) -> tuple[BM25Okapi, list[str]]:
+    cached = _bm25_cache.get(collection_id)
+    if cached is not None:
+        return cached
     path = INDEX_DIR / f"{collection_id}.bm25.pkl"
     with path.open("rb") as handle:
         payload = pickle.load(handle)
-    return payload["bm25"], payload["chunk_ids"]
+    loaded = (payload["bm25"], payload["chunk_ids"])
+    _bm25_cache[collection_id] = loaded
+    return loaded
+
+
+def preload_indexes(collection_ids: list[str]) -> None:
+    for collection_id in collection_ids:
+        if index_ready(collection_id):
+            load_chunks(collection_id)
+            load_bm25(collection_id)
 
 
 def index_ready(collection_id: str) -> bool:

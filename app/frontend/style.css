@@ -20,14 +20,6 @@ body {
   padding: 32px 20px 64px;
 }
 .hero h1 { margin: 0 0 8px; font-size: 2.2rem; }
-.eyebrow {
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-size: 0.75rem;
-  color: var(--accent);
-  margin: 0 0 8px;
-}
-.lede, .status { color: var(--muted); }
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -35,6 +27,7 @@ body {
   padding: 20px;
   margin-top: 18px;
 }
+.panel h2 { margin-top: 0; }
 label { display: block; margin-bottom: 14px; font-weight: 700; }
 textarea, button {
   width: 100%;
@@ -56,8 +49,13 @@ button {
   cursor: pointer;
 }
 button:disabled { opacity: 0.6; cursor: wait; }
+.status { color: var(--muted); }
 .answer {
   white-space: pre-wrap;
   line-height: 1.5;
   font-size: 1.05rem;
+}
+@media (max-width: 640px) {
+  .page { padding: 20px 14px 40px; }
+  .hero h1 { font-size: 1.7rem; }
 }

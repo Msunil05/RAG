@@ -84,8 +84,15 @@ def _answer_question(question: str, context: str, trace: Trace) -> dict[str, Any
     }
     trace.save()
 
-    return {
-        "answer": generated["answer"],
-        "trace_id": trace.trace_id,
-        "debug_report": trace.debug_files.get("report_md"),
-    }
+    return {"answer": _ui_answer(generated)}
+
+
+def _ui_answer(generated: dict[str, Any]) -> str:
+    if generated.get("mode") in {"insufficient_evidence", "rejected_ungrounded"}:
+        return NOT_FOUND_ANSWER
+    claims = generated.get("grounded_claims") or []
+    quotes = [str(claim.get("quote") or "").strip() for claim in claims]
+    quotes = [quote for quote in quotes if quote]
+    if not quotes:
+        return NOT_FOUND_ANSWER
+    return "\n\n".join(quotes)

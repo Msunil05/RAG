@@ -39,7 +39,7 @@ def generate_answer(
         raw = _call_claude(prompt)
         parsed = _parse_json(raw)
 
-        grounded = _ground_claims(parsed, evidence) if parsed else []
+        grounded = _accurate_claims(_ground_claims(parsed, evidence) if parsed else [], question)
         if grounded:
             answer = _assemble_quote_answer(grounded)
             mode = "grounded_quotes"
@@ -125,6 +125,8 @@ def _call_claude(prompt: str) -> str:
         "system": (
             "Copy answers only from the supplied evidence. "
             "Each quote must be an exact contiguous passage from one evidence item. "
+            "Use only passages that directly and accurately answer the question. "
+            "Include every passage required for a complete accurate answer. "
             "Do not paraphrase, summarize from memory, or add facts. "
             "Return JSON only. "
             "If the evidence does not answer the question, return "
@@ -196,6 +198,22 @@ def _ground_claims(parsed: dict[str, Any] | None, evidence: list[dict[str, Any]]
     return grounded
 
 
+def _accurate_claims(claims: list[dict[str, Any]], question: str) -> list[dict[str, Any]]:
+    query_tokens = _tokens(question)
+    accurate = []
+    seen = set()
+    for claim in claims:
+        quote = str(claim.get("quote") or "").strip()
+        key = _normalize(quote)
+        if not quote or key in seen:
+            continue
+        if query_tokens and not (query_tokens & _tokens(quote)):
+            continue
+        seen.add(key)
+        accurate.append(claim)
+    return accurate
+
+
 def _extractive_quotes(question: str, evidence: list[dict[str, Any]]) -> list[dict[str, Any]]:
     query_tokens = _tokens(question)
     scored: list[tuple[int, dict[str, Any]]] = []
@@ -256,7 +274,9 @@ def _build_prompt(question: str, context: str, evidence: list[dict[str, Any]]) -
         + "\n\n".join(blocks)
         + "\n\nReturn JSON only: "
         '{"status":"ANSWERED"|"INSUFFICIENT_EVIDENCE","claims":[{"evidence_id":"E1","quote":"exact passage copied from that evidence item"}]}. '
-        "Use at most 4 claims. Copy quotes exactly. Do not invent text."
+        "Use at most 6 claims. Copy quotes exactly. Do not invent text. "
+        "Quote every passage needed for a complete accurate answer. "
+        "If the evidence does not contain the answer, return INSUFFICIENT_EVIDENCE."
     )
 
 

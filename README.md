@@ -6,6 +6,8 @@ Generation uses the Claude API. Keep the key in `.env` as `ANTHROPIC_API_KEY`. T
 
 If the documents do not contain the answer, the UI shows `Information is not found`.
 
+The documents stay indexed. The server loads the index and query models at startup so later questions do not rebuild the index.
+
 ## Paths
 
 - Frontend: `app/frontend`
@@ -26,7 +28,9 @@ Open http://127.0.0.1:8000
 
 ## Debug
 
-The UI shows only the query and the answer.
+The UI has a Query section and a Generate answer section. The answer section shows only the answer. Sources stay in the debug files.
+
+Answers are copied from the documents. If the documents do not contain an accurate answer, the UI shows `Information is not found`.
 
 Every query writes:
 - a readable report at `data/debug/latest.md`

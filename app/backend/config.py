@@ -44,12 +44,13 @@ COLLECTIONS = {
     },
 }
 
-# Architecture targets. This machine has 8 GB RAM and a 4 GB GPU, so models
-# load one at a time and prefer CPU-safe settings.
+# Documents stay indexed with BGE-M3. Query rerank uses the small CPU model
+# because bge-reranker-v2-m3 takes about a minute on this 8 GB machine.
 EMBED_MODEL = "BAAI/bge-m3"
-RERANK_MODEL = "BAAI/bge-reranker-v2-m3"
+RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 FALLBACK_EMBED_MODEL = "BAAI/bge-small-en-v1.5"
-FALLBACK_RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+FALLBACK_RERANK_MODEL = "BAAI/bge-reranker-v2-m3"
+ARCHITECTURE_RERANK_MODEL = "BAAI/bge-reranker-v2-m3"
 
 PROSE_CHUNK_TOKENS = 512
 TABLE_CHUNK_TOKENS = 1200

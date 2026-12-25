@@ -10,6 +10,26 @@ from app.backend.embeddings import embed_texts, rerank_pairs
 from app.backend.store import client, collection_name, index_ready, load_bm25, load_chunks
 
 
+def warmup_retrieval() -> None:
+    ready = [collection_id for collection_id in COLLECTIONS if index_ready(collection_id)]
+    if not ready:
+        return
+    trace = Trace("warmup")
+    query = "policy"
+    query_vec = embed_texts([query], trace, stage_name="warmup_embed")[0]
+    for collection_id in ready:
+        load_chunks(collection_id)
+        client().search(
+            collection_name=collection_name(collection_id),
+            query_vector=query_vec.tolist(),
+            limit=1,
+            with_payload=False,
+        )
+        bm25, _chunk_ids = load_bm25(collection_id)
+        bm25.get_scores(query.split())
+    rerank_pairs(query, ["policy"], trace)
+
+
 def hybrid_search(query: str, trace: Trace) -> dict[str, Any]:
     ready = [collection_id for collection_id in COLLECTIONS if index_ready(collection_id)]
     if not ready:

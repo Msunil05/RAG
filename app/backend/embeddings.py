@@ -5,7 +5,13 @@ from typing import Any
 
 import numpy as np
 
-from app.backend.config import EMBED_MODEL, FALLBACK_EMBED_MODEL, FALLBACK_RERANK_MODEL, RERANK_MODEL
+from app.backend.config import (
+    ARCHITECTURE_RERANK_MODEL,
+    EMBED_MODEL,
+    FALLBACK_EMBED_MODEL,
+    FALLBACK_RERANK_MODEL,
+    RERANK_MODEL,
+)
 from app.backend.debug import Trace
 
 _embedder = None
@@ -104,21 +110,25 @@ def embed_texts(texts: list[str], trace: Trace, stage_name: str = "embed") -> np
         return vectors
 
 
+def _is_large_reranker(name: str) -> bool:
+    return "bge-reranker" in name.lower()
+
+
 def load_reranker(trace: Trace | None = None) -> tuple[Any, str]:
-    global _reranker, _reranker_name
+    global _reranker, _reranker_name, _embedder, _embedder_name
     if _reranker is not None:
         return _reranker, _reranker_name
-
-    # Free the embedder first: this machine cannot hold both large models.
-    global _embedder, _embedder_name
-    _embedder = None
-    _embedder_name = None
-    _free()
 
     errors = []
     for name in (RERANK_MODEL, FALLBACK_RERANK_MODEL):
         try:
             from sentence_transformers import CrossEncoder
+
+            # The large reranker cannot sit in memory with BGE-M3 on this machine.
+            if _is_large_reranker(name):
+                _embedder = None
+                _embedder_name = None
+                _free()
 
             model = CrossEncoder(name, device="cpu")
             _reranker = model
@@ -127,15 +137,20 @@ def load_reranker(trace: Trace | None = None) -> tuple[Any, str]:
                 trace.add_stage(
                     "rerank_model",
                     "WARN",
-                    summary=f"BGE reranker could not be loaded; using fallback {name}",
+                    summary=f"{RERANK_MODEL} could not be loaded; using fallback {name}",
                     details={"errors": errors, "model": name},
-                    fix_hint="Load BAAI/bge-reranker-v2-m3 when RAM allows.",
+                    fix_hint="Keep the small reranker available for fast CPU answers.",
                 )
             return _reranker, _reranker_name
         except Exception as exc:
             errors.append({"model": name, "error": str(exc)})
             _free()
     raise RuntimeError(f"No reranker could be loaded: {errors}")
+
+
+def preload_query_models() -> None:
+    load_embedder()
+    load_reranker()
 
 
 def rerank_pairs(query: str, passages: list[str], trace: Trace) -> list[float]:
@@ -149,7 +164,8 @@ def rerank_pairs(query: str, passages: list[str], trace: Trace) -> list[float]:
             return []
         model, name = load_reranker(trace)
         pairs = [[query, passage] for passage in passages]
-        scores = model.predict(pairs, batch_size=4, show_progress_bar=False)
+        batch_size = 4 if _is_large_reranker(name) else 16
+        scores = model.predict(pairs, batch_size=batch_size, show_progress_bar=False)
         values = [float(s) for s in np.asarray(scores).reshape(-1)]
         if any(np.isnan(values)):
             stage["status"] = "FAIL"
@@ -157,7 +173,7 @@ def rerank_pairs(query: str, passages: list[str], trace: Trace) -> list[float]:
             raise ValueError(stage["summary"])
         stage["details"] = {
             "model": name,
-            "architecture_target": RERANK_MODEL,
+            "architecture_target": ARCHITECTURE_RERANK_MODEL,
             "pair_count": len(pairs),
             "score_preview": values[:8],
         }

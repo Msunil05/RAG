@@ -10,13 +10,22 @@ from pydantic import BaseModel, Field
 from starlette.requests import Request
 
 from app.backend.config import COLLECTIONS, redact_secret
+from app.backend.embeddings import preload_query_models
 from app.backend.pipeline import answer_question
-from app.backend.store import index_ready
+from app.backend.retrieve import warmup_retrieval
+from app.backend.store import index_ready, preload_indexes
 
 FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
 app = FastAPI(title="RAG Knowledge Assistant")
 app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
 templates = Jinja2Templates(directory=str(FRONTEND_DIR))
+
+
+@app.on_event("startup")
+def warmup() -> None:
+    preload_indexes(list(COLLECTIONS))
+    preload_query_models()
+    warmup_retrieval()
 
 
 class AskRequest(BaseModel):

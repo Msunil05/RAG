@@ -7,18 +7,16 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   button.disabled = true;
   statusEl.hidden = false;
-  statusEl.textContent = "Running the pipeline…";
+  statusEl.textContent = "Generating answer…";
   answerEl.hidden = true;
-
-  const payload = {
-    question: document.getElementById("question").value,
-  };
 
   try {
     const response = await fetch("/api/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        question: document.getElementById("question").value,
+      }),
     });
     const data = await response.json();
     if (!response.ok) {
